@@ -12,8 +12,20 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    signingConfigs {
+        // Fixed debug key so the Google sign-in SHA-1 never changes between builds.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
@@ -34,6 +46,8 @@ dependencies {
     // Smart scanning (edge detection, crop, filters) + OCR
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
     implementation("com.google.mlkit:text-recognition:16.0.0")
+    // Google sign-in / Drive authorization (optional feature)
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
     // Ads
     implementation("com.google.android.gms:play-services-ads:23.2.0")
 }

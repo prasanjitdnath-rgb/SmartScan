@@ -1,4 +1,12 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M34,30h28l12,12v36h-40z"/>
-    <path android:fillColor="#1E88E5" android:pathData="M40,52h28v3h-28zM40,60h28v3h-28zM40,68h18v3h-18z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- document -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36,28h24l12,12v40h-36z"/>
+    <path android:fillColor="#FFC9D6F5" android:pathData="M60,28v12h12z"/>
+    <path android:fillColor="#FF1A56DB" android:pathData="M42,48h24v3h-24zM42,55h24v3h-24zM42,62h24v3h-24zM42,69h15v3h-15z"/>
+    <!-- scan frame corners -->
+    <path android:strokeColor="#FF5CE1E6" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,38V26H36M72,26H84V38M24,70V82H36M84,70V82H72"/>
+    <!-- scan beam -->
+    <path android:fillColor="#D95CE1E6" android:pathData="M22,57h64v3h-64z"/>
 </vector>
