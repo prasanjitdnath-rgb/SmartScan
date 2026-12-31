@@ -13,12 +13,15 @@ android {
         versionName = "1.0"
     }
     signingConfigs {
-        // Fixed debug key so the Google sign-in SHA-1 never changes between builds.
+        // If app/debug.keystore exists it is used, so the Google sign-in SHA-1 stays the same for every build.
         getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            val ks = file("debug.keystore")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
     buildTypes {

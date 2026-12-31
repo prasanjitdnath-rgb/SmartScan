@@ -112,32 +112,19 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             if (email.isNotEmpty()) {
                 settings.setDrive(true, email)
                 message.value = "Connected as $email"
+                driveSync(token)
             }
         })
     }
 
-    fun driveSync(token: String, force: Boolean) {
-        var n = 0
-        run("Uploading to Google Drive...", {
-            n = DriveSync.syncAll(getApplication(), token, repo.list(), force)
-        }, { message.value = "Uploaded $n file(s) to Drive > Smart Scan" })
-    }
-
-    fun driveRestore(token: String) {
-        var n = 0
-        run("Restoring from Google Drive...", {
-            val local = repo.list().map { it.name }.toSet()
-            val cache = getApplication<Application>().cacheDir
-            DriveSync.listPdfs(token).forEach { f ->
-                val base = f.second.removeSuffix(".pdf")
-                if (base !in local) {
-                    val tmp = File(cache, "restore_${f.first}.pdf")
-                    DriveSync.download(token, f.first, tmp)
-                    repo.importPdf(Uri.fromFile(tmp), base)
-                    tmp.delete()
-                    n++
-                }
-            }
-        }, { message.value = "Restored $n file(s) from Drive" })
+    /** Two-way sync: phone <-> Google Drive > Smart Scan. */
+    fun driveSync(token: String) {
+        var up = 0
+        var down = 0
+        run("Syncing with Google Drive...", {
+            val r = DriveSync.syncTwoWay(getApplication(), token, repo)
+            up = r.first
+            down = r.second
+        }, { message.value = "Sync finished: $up uploaded, $down downloaded" })
     }
 }

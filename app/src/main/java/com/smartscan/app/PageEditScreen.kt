@@ -58,7 +58,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 data class CropRect(val l: Float, val t: Float, val r: Float, val b: Float) {
     val isFull get() = l <= 0.001f && t <= 0.001f && r >= 0.999f && b >= 0.999f

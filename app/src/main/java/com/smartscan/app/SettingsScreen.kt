@@ -59,7 +59,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onConnect: () -> Unit,
     onSync: () -> Unit,
-    onRestore: () -> Unit,
+    sha1: String,
+    onHelp: () -> Unit,
     onDisconnect: () -> Unit,
     onClearCache: () -> Unit
 ) {
@@ -108,21 +109,28 @@ fun SettingsScreen(
                     Switch(checked = settings.saveDownloads, onCheckedChange = { settings.updateSaveDownloads(it) })
                 }
             }
-            Section("Google Drive backup (optional)") {
+            Section("Google Drive sync (optional)") {
                 if (!settings.driveConnected) {
                     Text(
-                        "Sign in with Google to back up your PDFs to a \"Smart Scan\" folder in your Drive and restore them on another phone. The app works fully without this.",
+                        "Sign in with Google to keep your PDFs in sync with a \"Smart Scan\" folder in your Drive, in both directions. The app works fully without this.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(onConnect) { Text("Connect Google account") }
+                    OutlinedButton(onHelp) { Text("Sign-in help") }
+                    Text("App SHA-1: $sha1", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Text("Connected: ${settings.driveEmail}")
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Upload new scans automatically", Modifier.weight(1f))
+                        Text("Sync automatically (app start and after each scan)", Modifier.weight(1f))
                         Switch(checked = settings.driveAuto, onCheckedChange = { settings.updateDriveAuto(it) })
                     }
-                    Button(onSync, Modifier.fillMaxWidth()) { Text("Sync now (upload)") }
-                    OutlinedButton(onRestore, Modifier.fillMaxWidth()) { Text("Restore from Drive") }
+                    Text(
+                        "Two-way sync: new or changed files on this phone go to Drive, and new or changed files on Drive come to this phone. Deleting a scan here also moves it to the Drive trash.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(onSync, Modifier.fillMaxWidth()) { Text("Sync now") }
+                    OutlinedButton(onHelp, Modifier.fillMaxWidth()) { Text("Sign-in help") }
                     OutlinedButton(onDisconnect, Modifier.fillMaxWidth()) { Text("Disconnect") }
                     Text(
                         "To fully remove access, visit myaccount.google.com/permissions.",

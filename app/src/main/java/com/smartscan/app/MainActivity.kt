@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
         var scanTarget by remember { mutableStateOf<String?>(null) }
         var exportFor by remember { mutableStateOf<List<ScanItem>?>(null) }
         var pendingDrive by remember { mutableStateOf<((String) -> Unit)?>(null) }
+        var driveHelp by remember { mutableStateOf<String?>(null) }
 
         SideEffect { tts.rate = settings.speechRate }
         LaunchedEffect(msg) {
@@ -87,12 +88,12 @@ class MainActivity : ComponentActivity() {
                 if (r.resultCode == Activity.RESULT_OK && data != null) {
                     val token = Identity.getAuthorizationClient(this@MainActivity).getAuthorizationResultFromIntent(data).accessToken
                     if (token != null) pendingDrive?.invoke(token)
-                    else Toast.makeText(ctx, "Google did not return access", Toast.LENGTH_LONG).show()
+                    else driveHelp = "Google did not return access to Drive."
                 } else {
-                    Toast.makeText(ctx, "Google sign-in cancelled", Toast.LENGTH_SHORT).show()
+                    driveHelp = "Google closed the sign-in window without finishing. This usually means the Google Cloud setup is incomplete or your account is not a test user."
                 }
             } catch (e: Exception) {
-                Toast.makeText(ctx, "Google sign-in failed: ${e.message}", Toast.LENGTH_LONG).show()
+                driveHelp = "Sign-in failed: ${e.message}"
             }
             pendingDrive = null
         }
@@ -109,12 +110,15 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val token = res.accessToken
                         if (token != null) action(token)
-                        else Toast.makeText(ctx, "Google did not return access", Toast.LENGTH_LONG).show()
+                        else driveHelp = "Google did not return access to Drive."
                     }
                 }
                 .addOnFailureListener { e ->
-                    Toast.makeText(ctx, "Google sign-in failed: ${e.message}. See README (Google Cloud setup).", Toast.LENGTH_LONG).show()
+                    driveHelp = "Google reported an error: ${e.message}"
                 }
+        }
+        LaunchedEffect(Unit) {
+            if (settings.driveConnected && settings.driveAuto) requestDrive { t -> vm.driveSync(t) }
         }
 
         // ----- scanner -----
@@ -134,7 +138,7 @@ class MainActivity : ComponentActivity() {
                 if (res != null) {
                     vm.saveScan(res, scanTarget) {
                         AdManager.afterAction(this@MainActivity)
-                        if (settings.driveConnected && settings.driveAuto) requestDrive { t -> vm.driveSync(t, false) }
+                        if (settings.driveConnected && settings.driveAuto) requestDrive { t -> vm.driveSync(t) }
                     }
                 }
             }
@@ -249,8 +253,9 @@ class MainActivity : ComponentActivity() {
                         settings = settings,
                         onBack = { screen = Screen.Home },
                         onConnect = { requestDrive { t -> vm.driveConnect(t) } },
-                        onSync = { requestDrive { t -> vm.driveSync(t, true) } },
-                        onRestore = { requestDrive { t -> vm.driveRestore(t) } },
+                        onSync = { requestDrive { t -> vm.driveSync(t) } },
+                        sha1 = remember { appSha1(ctx) },
+                        onHelp = { driveHelp = "If sign-in does not work, compare this app's SHA-1 with the one in your Google Cloud OAuth client." },
                         onDisconnect = { settings.setDrive(false, "") },
                         onClearCache = {
                             Deliver.exportsDir(ctx).listFiles()?.forEach { it.delete() }
@@ -298,6 +303,9 @@ class MainActivity : ComponentActivity() {
                 busy?.let { BusyOverlay(it) }
             }
         }
+
+        val help = driveHelp
+        if (help != null) DriveHelpDialog(help, remember { appSha1(ctx) }) { driveHelp = null }
 
         val ex = exportFor
         if (ex != null) {
